@@ -1,0 +1,1 @@
+{"dependencies":{"@forge/api":"^8.4.0","@forge/react":"^11.3.0","@forge/resolver":"^1.6.5","react":"^18.3.1"},"description":"NextUp — a Rovo agent that tells each teammate what to work on next. Codegeist 2026.","main":"src/index.js","name":"nextup","private":true,"scripts":{"lint":"forge lint","test":"node --test test/ranking.test.mjs"},"type":"module","version":"0.1.0"}

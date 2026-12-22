@@ -1,0 +1,98 @@
+modules:
+  rovo:agent:
+    - key: nextup-agent
+      name: NextUp
+      description: Tells you what to work on next — ranked by due date, who is blocked
+        on you, and priority.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - What should I work on next?
+        - Give me a handoff briefing for PROJ-142
+      actions:
+        - get-next-up
+        - get-handoff
+        - draft-next-action
+  action:
+    - key: get-next-up
+      name: Get my next up list
+      function: getNextUp
+      actionVerb: GET
+      description: |
+        Returns the asker's top 5 ranked next tasks, each with a transparent
+        score breakdown, a one-line reason and chips. Use it for
+        "what should I work on next" and "what is my next up".
+    - key: get-handoff
+      name: Handoff briefing
+      function: getHandoff
+      actionVerb: GET
+      description: |
+        Returns a one-page handoff briefing for one work item: what happened,
+        decisions and where they were made, open questions, who to ask.
+        Use it when someone picks up a reassigned ticket or returns from leave.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The work item key, for example PROJ-142. Leave empty to use the
+            work item open on screen.
+    - key: draft-next-action
+      name: Draft next action
+      function: draftNextAction
+      actionVerb: GET
+      description: |
+        Drafts the next action for one work item (a status update or comment)
+        from its ranked reason. Returns draft text for the user to post or edit.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The work item key, for example PROJ-142.
+  jira:dashboardGadget:
+    - key: nextup-gadget
+      title: My Next Up
+      description: Your top 5 ranked next tasks, with reasons.
+      thumbnail: static/thumbnail.png
+      resource: main
+      render: native
+      resolver:
+        function: gadgetResolver
+      edit:
+        resource: main
+        render: native
+  global:fullPage:
+    - key: nextup-page
+      resource: main
+      render: native
+      resolver:
+        function: gadgetResolver
+      routePrefix: nextup
+      title: My Next Up
+  function:
+    - key: getNextUp
+      handler: index.getNextUp
+    - key: getHandoff
+      handler: index.getHandoff
+    - key: draftNextAction
+      handler: index.draftNextAction
+    - key: gadgetResolver
+      handler: index.resolver
+resources:
+  - key: agent-prompt
+    path: prompts
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-user
+    - read:jira-work
+    - read:confluence-content.summary
+    - read:graph:issue:jira
+    - read:graph:issue-status:jira
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/93986e17-4d36-4000-8ed0-a7c33e694349
